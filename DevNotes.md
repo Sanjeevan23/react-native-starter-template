@@ -221,6 +221,73 @@ Common calls:
 
 ---
 
+## Step 8 — Add ESLint (optional but recommended)
+
+```bash
+npx expo install eslint eslint-config-expo --dev
+```
+
+Create `eslint.config.js` in the project root:
+
+```js
+// https://docs.expo.dev/guides/using-eslint/
+const { defineConfig } = require("eslint/config");
+const expoConfig = require("eslint-config-expo/flat");
+
+module.exports = defineConfig([
+  expoConfig,
+  {
+    ignores: ["dist/*", "node_modules/*", ".expo/*"],
+  },
+]);
+```
+
+Add scripts to `package.json`:
+
+```json
+"scripts": {
+  "lint": "eslint .",
+  "typecheck": "tsc --noEmit"
+}
+```
+
+Run them:
+
+```bash
+npm run lint
+npm run typecheck
+```
+
+### Run both automatically on GitHub (CI)
+
+Create `.github/workflows/ci.yml`:
+
+```yaml
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+```
+
+Now every push to `main` / `master` and every pull request runs lint + typecheck.
+
+---
+
 ## Recap
 
 1. Install 4 libraries.
@@ -229,3 +296,5 @@ Common calls:
 4. `App.tsx` renders `<StackNavigator />` inside `<SafeAreaProvider>`.
 5. Add a screen = new file + 1 line in `RootStackParamList` + 1 `<Stack.Screen>`.
 6. Move around with `useNavigation()` / `navigation.navigate()`.
+7. Optional: ESLint (`eslint-config-expo`) + a GitHub Actions workflow to run
+   lint + typecheck on every push / PR.
