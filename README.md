@@ -74,6 +74,9 @@ src/
 
 Navigate with `navigation.navigate("MyScreen")`.
 
+Building this setup by hand in another project instead of cloning? See
+[DevNotes.md](./DevNotes.md) for the step-by-step.
+
 ## CI
 
 `.github/workflows/ci.yml` runs `npm run lint` and `npm run typecheck` on every
